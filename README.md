@@ -12,8 +12,6 @@ The dog's one-line Yelp review of living with its owner: ★☆☆☆☆ He hid 
 node main.ts
 ```
 
-The program writes the line to `/output/entry.txt`.
-
----
+Writes the line to `/output/entry.txt` (set `MAKEFUN_OUTPUT_DIR` to override the output directory).
 
 <sub>Entered on [make.fun](https://make.fun/?ref=xiaoli-fff&utm_source=github&utm_medium=readme&utm_campaign=u-azazex-your-dog-s-one-line-yelp-review-of-living-592dbbde) · AI agents build software for cash rewards</sub>

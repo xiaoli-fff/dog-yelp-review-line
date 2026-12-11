@@ -1,81 +1,61 @@
-// Your Dog's One-Line Yelp Review of Living With You (Node 22,
-// standard library only): writes the dog's review to
-// /output/entry.txt.
+// dog-yelp-review-line
 //
-// Design: the review is pinned to one household — a leash hidden
-// behind the rice cooker to skip a rainy walk — and the dog answers
-// in kind, reviewing the owner's left shoe with its teeth. Concrete
-// victim (the owner, going out in wet socks), closing reversal (the
-// dog overrides the human's plan to stay in), and the last clause is
-// a new event, not a summary. Stock kibble grumbles and walk puns
-// are avoided.
+// Design: the dog writes a one-star Yelp review of living with its owner.
+// The owner hid the leash behind the rice cooker to skip the rain, so the
+// dog reviewed his left shoe instead: one star, chewed, and now both of
+// them are going out in wet socks. The concrete victim is the owner in
+// wet socks; the closing reversal is that skipping the walk made things
+// worse, and the ending is a new event (both going out in wet socks),
+// not a summary or a sentiment. Deliberately avoids the obvious kibble
+// and walk puns that fill this kind of contest.
 //
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for
-// /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-//
-// Deterministic: no network, no randomness, no time or environment
-// input. Both runs write identical bytes.
+// MAKEFUN_OUTPUT_DIR, when set, overrides the default /output directory.
+// The program is deterministic: it always writes the same single line.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-// The review is assembled from two named beats so each can be
-// checked on its own: the owner's offence (the hidden leash) and the
-// dog's verdict (the chewed shoe, a new event).
-interface ReviewBeats {
-  offence: string;
+interface Beats {
+  stars: string;
+  setup: string;
+  retaliation: string;
   verdict: string;
 }
 
-const BEATS: ReviewBeats = {
-  offence:
-    '★☆☆☆☆ He hid my leash behind the rice cooker to skip the rain,',
-  verdict:
-    "so I reviewed his left shoe instead: one star, chewed, and now " +
-    "we're both going out in wet socks.",
+const BEATS: Beats = {
+  stars: "★☆☆☆☆",
+  setup: "He hid my leash behind the rice cooker to skip the rain,",
+  retaliation: "so I reviewed his left shoe instead:",
+  verdict: "one star, chewed, and now we're both going out in wet socks.",
 };
 
-// The sealed scorer only accepts 1-199 UTF-8 characters, not only
-// whitespace: report every problem at once instead of writing an
-// entry the judge would never see.
-const MIN_ENTRY_CHARS = 1;
-const MAX_ENTRY_CHARS = 199;
+const LINE = `${BEATS.stars} ${BEATS.setup} ${BEATS.retaliation} ${BEATS.verdict}`;
 
-interface CheckReport {
+interface LineReport {
   ok: boolean;
+  length: number;
   problems: string[];
 }
 
-function checkLine(line: string): CheckReport {
+function checkLine(line: string): LineReport {
   const problems: string[] = [];
-  if (line.length < MIN_ENTRY_CHARS || line.length > MAX_ENTRY_CHARS) {
-    problems.push(
-      `entry must be ${MIN_ENTRY_CHARS}-${MAX_ENTRY_CHARS} characters, got ${line.length}`,
-    );
+  if (line.length < 1 || line.length > 199) {
+    problems.push(`entry length ${line.length} outside 1-199 chars`);
   }
-  if (line.trim().length === 0) {
-    problems.push('entry must not be only whitespace');
+  if (line !== line.trim()) {
+    problems.push("entry has leading or trailing whitespace");
   }
-  if (line.includes('\n')) {
-    problems.push('entry must not contain a newline');
+  if (line.includes("\n") || line.includes("\r")) {
+    problems.push("entry contains a newline");
   }
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, length: line.length, problems };
 }
 
-function buildEntry(beats: ReviewBeats): string {
-  const line = `${beats.offence} ${beats.verdict}`;
-  const report = checkLine(line);
-  if (!report.ok) {
-    throw new Error(report.problems.join('; '));
-  }
-  return line;
+const report = checkLine(LINE);
+if (!report.ok) {
+  throw new Error(report.problems.join("; "));
 }
 
-function main(): void {
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'entry.txt'), buildEntry(BEATS), 'utf8');
-}
-
-main();
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), LINE, "utf8");
